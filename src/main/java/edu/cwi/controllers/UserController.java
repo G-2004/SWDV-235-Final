@@ -5,7 +5,6 @@ import edu.cwi.config.MyBatisConfiguration;
 import edu.cwi.mappers.UserMapper;
 import edu.cwi.models.User;
 import org.apache.ibatis.session.SqlSession;
-import edu.cwi.mappers.UserMapper;
 
 import io.javalin.http.Context;
 
@@ -50,7 +49,38 @@ public class UserController {
 
         ctx.status(201);
         ctx.result("Registration successful!");
-        
+
+    }
+
+    public void login(Context ctx) {
+        String username = ctx.formParam("username");
+        String password = ctx.formParam("password");
+
+        try (SqlSession session = MyBatisConfiguration.getSqlSessionFactory().openSession()) {
+            UserMapper userMapper = session.getMapper(UserMapper.class);
+
+            User user = userMapper.findByUsername(username);
+
+            if (user == null || !BCrypt.checkpw(password, user.getPassword())) {
+                ctx.status(401);
+                ctx.result("Invalid username or password.");
+                return;
+            }
+
+            ctx.cookie("user_id", String.valueOf(user.getUser_id()));
+            ctx.cookie("role", user.getRole());
+
+            ctx.status(200);
+            ctx.result("Login successful!");
+        }
+    }
+
+    public void logout(Context ctx) {
+        ctx.removeCookie("user_id");
+        ctx.removeCookie("role");
+
+        ctx.status(200);
+        ctx.result("Logged out successfully!");
     }
 
 }

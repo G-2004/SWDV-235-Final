@@ -10,6 +10,8 @@ import org.apache.ibatis.session.Configuration;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.apache.ibatis.session.SqlSessionFactoryBuilder;
 
+import edu.cwi.mappers.OrderItemMapper;
+import edu.cwi.mappers.OrderMapper;
 import edu.cwi.mappers.UserMapper;
 
 public class MyBatisConfiguration {
@@ -35,6 +37,8 @@ public class MyBatisConfiguration {
         Configuration configuration = new Configuration(environment);
 
         configuration.addMapper(UserMapper.class);
+        configuration.addMapper(OrderMapper.class);
+        configuration.addMapper(OrderItemMapper.class);
 
         sqlSessionFactory = new SqlSessionFactoryBuilder().build(configuration);
 
